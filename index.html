@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>PROJECT STRIKE</title>
+<style>
+:root{--r:#ff2d3d;--b:#1e90ff;--bg:#050506;--p:#101218}
+input{user-select:text;-webkit-user-select:text}
+*{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:#eceff4;font:600 15px 'Rajdhani','Segoe UI',system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0}
+.scr{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:5;
+ background:linear-gradient(115deg,#2a060b 0,#050506 38%,#050506 62%,#061a33 100%)}
+.scr.ov{background:rgba(5,5,6,.72)}.scr.on{display:flex}
+h1{font-size:clamp(38px,9vw,84px);letter-spacing:.14em;font-weight:900;font-style:italic;line-height:1}
+h1 b{color:var(--r)}h1 i{color:var(--b)}h2{font-size:26px;letter-spacing:.1em}
+.sub{color:#8b93a7;letter-spacing:.12em}
+.card{background:var(--p);border:1px solid #222735;border-left:3px solid var(--r);border-right:3px solid var(--b);padding:20px;border-radius:4px;width:min(92vw,420px);display:flex;flex-direction:column;gap:10px}
+button,input{font:inherit;padding:13px 16px;border-radius:3px;border:1px solid #2a2f3d;background:#171a23;color:#fff;letter-spacing:.06em;outline:0}
+button{cursor:pointer;transition:transform .12s,box-shadow .12s;text-transform:uppercase}
+button:hover,button:focus-visible{transform:translateY(-1px);box-shadow:0 0 0 1px var(--b),0 0 16px #1e90ff55}
+button.pri{background:var(--r);border-color:var(--r)}button.sel{border-color:var(--b);background:#12304f}
+input:focus{border-color:var(--b)}
+.row{display:flex;gap:8px}.row>*{flex:1}.big{font-size:34px;font-weight:900;letter-spacing:.2em}
+.col h3{font-size:14px;letter-spacing:.14em;padding-bottom:4px;border-bottom:2px solid}
+.col.red h3{color:var(--r)}.col.blue h3{color:var(--b)}.col div{padding:4px 0}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--r);padding:10px 18px;z-index:20;display:none}
+table{width:100%;border-collapse:collapse}td,th{padding:5px 8px;text-align:left}tr.red td:first-child{border-left:3px solid var(--r)}tr.blue td:first-child{border-left:3px solid var(--b)}
+#hud{position:fixed;inset:0;z-index:3;display:none;pointer-events:none;padding:env(safe-area-inset-top) 0 0}
+#top{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;font-size:28px;font-weight:900;font-style:italic;background:#000a;padding:2px 18px}
+#top .r{color:var(--r)}#top .b{color:var(--b)}#tm{font-size:20px;min-width:62px;text-align:center}
+#feed{position:absolute;top:50px;right:10px;text-align:right;font-size:15px}#feed div{background:#000a;padding:3px 8px;margin-bottom:3px;animation:f 5s forwards}
+@keyframes f{0%,85%{opacity:1}100%{opacity:0}}
+.tr{color:var(--r)}.tb2{color:var(--b)}
+#xh{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
+#xh:before,#xh:after{content:'';position:absolute;background:#fff;box-shadow:0 0 3px #000}#xh:before{left:10px;top:0;width:2px;height:22px;-webkit-mask:linear-gradient(#000 35%,transparent 35% 65%,#000 65%)}
+#xh:after{top:10px;left:0;height:2px;width:22px;-webkit-mask:linear-gradient(90deg,#000 35%,transparent 35% 65%,#000 65%)}
+#hm{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border:2px solid #fff;transform:rotate(45deg);opacity:0;transition:opacity .25s}#hm.on{opacity:1;transition:none}#hm.hs{border-color:var(--r)}
+#vig{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px var(--r);opacity:0;transition:opacity .4s}
+#hb{position:absolute;left:14px;bottom:14px;width:min(40vw,260px);height:28px;background:#000a;border-left:3px solid var(--b)}
+#hf{height:100%;background:linear-gradient(90deg,#16c060,#7be08f);transition:width .15s}#ht{position:absolute;left:8px;top:2px;font-size:20px;font-weight:900}
+#am{position:absolute;right:14px;bottom:14px;text-align:right}#ac{font-size:44px;font-weight:900;line-height:1}#wn{letter-spacing:.14em;color:#9aa3b8}
+#dead{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;font-size:40px;font-weight:900;background:#400000aa;letter-spacing:.2em}
+.tb{position:absolute;border-radius:50%;background:#ffffff22;border:2px solid #fff6;color:#fff;font-size:11px;display:none;align-items:center;justify-content:center;pointer-events:auto;text-align:center}
+body.touch .tb{display:flex}
+#joy{position:fixed;width:90px;height:90px;border:2px solid #fff4;border-radius:50%;display:none;z-index:4;pointer-events:none}
+</style></head><body>
+<div id=toast></div><div id=joy></div>
+
+<div id=menu class="scr on"><h1><b>PROJECT</b> <i>STRIKE</i></h1><div class=sub>Desert Strike · 5v5 Team Deathmatch · first to 30</div>
+ <div class=card><input id=nm maxlength=14 placeholder="Your callsign" autocomplete=off>
+ <button class=pri onclick="go('pub')">Quick play</button>
+ <div class=row><button onclick="go('create')">Create room</button><button onclick="show('join')">Join room</button></div>
+ <button onclick="showProf()">Profile</button></div></div>
+
+<div id=join class=scr><div class=card><h2>Join a room</h2><input id=cd maxlength=5 placeholder="5-letter room code" style="text-transform:uppercase;text-align:center" autocomplete=off>
+ <button class=pri onclick="go('join')">Join room</button><button onclick="show('menu')">Back</button></div></div>
+
+<div id=prof class=scr><div class=card><h2>Profile</h2><div id=pc></div><button onclick="show('menu')">Back</button></div></div>
+
+<div id=mm class=scr><h2>Finding a match</h2><div id=mmt class=big></div><div id=mmc class=sub></div><button onclick="leave()">Cancel search</button></div>
+
+<div id=lobby class=scr><div class=card style="width:min(94vw,640px)"><div>Room code <span id=lc class=big></span></div>
+ <div class=row><div class="col red" id=lr></div><div class="col blue" id=lb></div></div>
+ <div class=sub>Starting weapon</div><div id=wsel class=row style="flex-wrap:wrap"></div>
+ <div class=row><button id=sb class=pri onclick="send({t:'start'})">Start match</button><button onclick="leave()">Leave</button></div><div id=lh class=sub></div></div></div>
+
+<div id=pause class="scr ov"><h2 id=pt>Paused</h2><div class=sub>The match keeps running while you are paused.</div>
+ <button class=pri onclick="resume()">Resume</button><button onclick="leave()">Leave match</button>
+ <div class=sub style="text-align:center;line-height:1.7">WASD move · Shift sprint · Space jump · Click fire · Right-click aim<br>R reload · 1-5 or wheel switch weapon</div></div>
+
+<div id=end class=scr><h1 id=et></h1><div id=em class=sub></div><div class=card style="width:min(94vw,560px)" id=eb></div><button class=pri onclick="backLobby()">Back to lobby</button></div>
+
+<div id=hud><div id=top><span class=r id=sr>0</span><span id=tm>10:00</span><span class=b id=sbl>0</span></div>
+ <div id=feed></div><div id=xh></div><div id=hm></div><div id=vig></div>
+ <div id=hb><div id=hf></div><span id=ht>100</span></div><div id=am><div id=wn></div><div id=ac></div></div>
+ <div id=dead><div>ELIMINATED<br><small id=dt></small></div></div>
+ <div class=tb id=bF style="right:22px;bottom:90px;width:84px;height:84px;font-size:14px">FIRE</div>
+ <div class=tb id=bJ style="right:120px;bottom:70px;width:58px;height:58px">JUMP</div>
+ <div class=tb id=bR style="right:24px;bottom:190px;width:54px;height:54px">RELOAD</div>
+ <div class=tb id=bW style="right:90px;bottom:176px;width:54px;height:54px">SWAP</div>
+ <div class=tb id=bA style="right:160px;bottom:140px;width:54px;height:54px">AIM</div>
+ <div class=tb id=bS style="left:16px;bottom:120px;width:54px;height:54px">SPRINT</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),touch='ontouchstart' in window||navigator.maxTouchPoints>0;
+if(touch)document.body.classList.add('touch');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let prof={name:'',k:0,d:0,m:0,w:0};try{prof=Object.assign(prof,JSON.parse(localStorage.ps))}catch(e){}
+const saveProf=()=>{try{localStorage.ps=JSON.stringify(prof)}catch(e){}};
+$('#nm').value=prof.name;
+function show(id){document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id==id));}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3500)}
+function showProf(){const k=prof.k,d=prof.d;$('#pc').innerHTML=`<div class=big style="font-size:26px">${esc(prof.name||'Unnamed')}</div><table><tr><td>Matches</td><td>${prof.m}</td></tr><tr><td>Wins</td><td>${prof.w}</td></tr><tr><td>Eliminations</td><td>${k}</td></tr><tr><td>Deaths</td><td>${d}</td></tr><tr><td>K/D</td><td>${(k/Math.max(1,d)).toFixed(2)}</td></tr></table>`;show('prof')}
+
+// ---------- weapons (server holds authoritative stats) ----------
+const WP=[
+{id:'ar',n:'Assault Rifle',m:30,rate:100,auto:1,rec:.010,rl:2000,f:190,nz:.08,len:.7,col:0x2e3a2e},
+{id:'smg',n:'SMG',m:35,rate:65,auto:1,rec:.006,rl:1700,f:300,nz:.05,len:.45,col:0x3a3a3a},
+{id:'sniper',n:'Sniper Rifle',m:5,rate:1200,auto:0,rec:.06,rl:2800,f:80,nz:.3,len:1.1,col:0x1c1c1c},
+{id:'shotgun',n:'Shotgun',m:6,rate:850,auto:0,rec:.05,rl:2500,f:100,nz:.25,len:.8,col:0x4a3320},
+{id:'pistol',n:'Pistol',m:12,rate:260,auto:0,rec:.02,rl:1300,f:230,nz:.04,len:.3,col:0x151515}];
+let cur=0,startW=0;
+$('#wsel').innerHTML=WP.map((w,i)=>`<button data-i=${i} onclick="pickW(${i})" style="padding:9px 10px;font-size:12px">${w.n}</button>`).join('');
+function pickW(i){startW=cur=i;document.querySelectorAll('#wsel button').forEach(b=>b.classList.toggle('sel',b.dataset.i==i));if(st=='play')switchTo(i)}
+
+// ---------- audio ----------
+let AC;const au=()=>AC||(AC=new(window.AudioContext||window.webkitAudioContext)());
+function gun(f,nz,vol=.3){try{const a=au(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(30,t+.15);
+ g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.15+nz);o.connect(g).connect(a.destination);o.start();o.stop(t+.3+nz);
+ const n=a.sampleRate*(.1+nz)|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ const s=a.createBufferSource(),g2=a.createGain();g2.gain.value=vol;s.buffer=b;s.connect(g2).connect(a.destination);s.start()}catch(e){}}
+function beep(f,d,v=.15,ty='square'){try{const a=au(),t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start();o.stop(t+d)}catch(e){}}
+
+// ---------- three.js scene ----------
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c8e6);scene.fog=new THREE.Fog(0xddcfae,35,125);
+const cam=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.05,200);cam.rotation.order='YXZ';scene.add(cam);
+const ren=new THREE.WebGLRenderer({antialias:!touch});ren.setPixelRatio(Math.min(devicePixelRatio,touch?1.25:2));ren.setSize(innerWidth,innerHeight);document.body.prepend(ren.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb08a55,.95));const sun=new THREE.DirectionalLight(0xfff0d0,.7);sun.position.set(30,50,20);scene.add(sun);
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)});
+let mapG,boxes=[];
+function buildMap(map){if(mapG)scene.remove(mapG);mapG=new THREE.Group();boxes=[];
+ const L=(c,w,d,h,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,y,z);mapG.add(m)};
+ L(0xd2b27a,100,100,.02,0,0,0);L(0x6a1a22,40,10,.04,0,.02,-44);L(0x13386a,40,10,.04,0,.02,44); // sand + team spawn pads
+ const pal=[0x8a3b2a,0x2d5a8a,0x4a6b3a,0xa8742a];
+ map.forEach(([x,z,w,d,h,t],i)=>{L(t==0?0xcdb98f:t==1?pal[i%4]:0x8d8f94,w,d,h,x,h/2,z);
+  if(t==0)L(0x8f7c58,w+.4,d+.4,.4,x,h+.2,z); if(t==1)L(0x222222,w,d,.1,x,h+.05,z);
+  boxes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h})});
+ scene.add(mapG)}
+function mkPlayer(team){const g=new THREE.Group(),c=team=='red'?0xff2d3d:0x1e90ff;
+ const add=(geo,col,x,y,z)=>{const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);g.add(m)};
+ add(new THREE.BoxGeometry(.5,.8,.3),0x2b2b2b,0,.4,0);add(new THREE.BoxGeometry(.62,.65,.36),c,0,1.12,0);add(new THREE.SphereGeometry(.2,8,6),0xd9a77a,0,1.6,0);add(new THREE.BoxGeometry(.1,.12,.6),0x111111,.3,1.15,-.35);
+ scene.add(g);return g}
+// viewmodel
+const vm=new THREE.Group(),vmM=new THREE.Mesh(new THREE.BoxGeometry(.08,.1,1),new THREE.MeshLambertMaterial({color:0x333333})),flash=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:0xffcc55}));
+vm.add(vmM,flash);cam.add(vm);
+function applyVM(){const w=WP[cur];vmM.scale.z=w.len;vmM.material.color.setHex(w.col);vmM.position.z=-w.len/2;flash.position.z=-w.len-.05;vm.position.set(.22,-.2,-.35);flash.visible=false}
+
+// ---------- state ----------
+let ws,me,lob=null,lobAt=0,roster={},rem={},st='menu',sc={red:0,blue:0},tl=6e5,lastM=0,kick=0,rlW=-1,rlUntil=0,lastFire=0,aim=false,sprintT=false,firing=false,fov=75,hitEnd=0,curTeam='red';
+const P={x:0,y:0,z:-44,vy:0,yaw:0,pitch:0,hp:100,alive:false,ammo:WP.map(w=>w.m),ground:true};
+const keys={},joy={x:0,y:0},fx=[];
+let tok='',retry=0,intent=false,connTimer;
+const WSURL=()=>(location.protocol==='https:'?'wss://':'ws://')+location.host; // same domain as the page: ws locally, wss in production
+function connect(onopen){clearTimeout(connTimer);intent=false;let w;
+ try{w=new WebSocket(WSURL())}catch(e){return toast('Your browser blocked the connection. Check your internet and reload.')}
+ try{if(ws&&ws!==w){ws.onclose=null;ws.close()}}catch(e){}
+ ws=w;let opened=false;
+ connTimer=setTimeout(()=>{if(!opened){toast('Server is not responding. Free hosting can take up to 60s to wake up — wait and try again.');try{w.close()}catch(e){}}},25000);
+ w.onopen=()=>{opened=true;clearTimeout(connTimer);retry=0;onopen()};
+ w.onmessage=e=>{try{on(JSON.parse(e.data))}catch(err){console.error(err)}};
+ w.onclose=()=>{clearTimeout(connTimer);if(ws!==w||intent)return;
+  if(st=='menu'){if(!opened)toast('Cannot reach the game server. Check your internet connection and try again.');return}
+  reconnect()}}
+function reconnect(){if(retry>=6){toast('Connection lost. Could not reconnect.');return leave()}
+ retry++;toast('Connection lost. Reconnecting ('+retry+'/6)…');
+ setTimeout(()=>{if(st!='menu'&&!intent&&(!ws||ws.readyState!==1))connect(()=>send({t:'resume',token:tok}))},Math.min(5000,1000*retry))}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st!='menu'&&!intent&&(!ws||ws.readyState!==1)){retry=0;connect(()=>send({t:'resume',token:tok}))}});
+const send=o=>ws&&ws.readyState==1&&ws.send(JSON.stringify(o));
+function go(mode){const name=$('#nm').value.trim()||'Player'+(Math.random()*900+100|0),code=$('#cd').value.trim().toUpperCase();
+ if(mode=='join'&&code.length!=5)return toast('Enter the 5-letter room code');
+ prof.name=name;saveProf();au();tok=tok||(window.crypto&&crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36));connect(()=>send({t:'join',name,mode,code,token:tok}))}
+function leave(quiet){intent=true;clearTimeout(connTimer);try{send({t:'leave'});ws&&(ws.onclose=null,ws.close())}catch(e){};tok='';st='menu';P.alive=false;$('#hud').style.display='none';document.exitPointerLock&&document.exitPointerLock();
+ for(const k in rem){scene.remove(rem[k].g)}rem={};show('menu');lob=null}
+function backLobby(){st=lob&&lob.pub?'mm':'lobby';renderLobby();show(st)}
+function renderLobby(){if(!lob)return;const t=x=>lob.players.filter(p=>p.team==x).map(p=>`<div>${esc(p.name)}${p.id==lob.host?' ★':''}${p.id==me?' (you)':''}${p.off?' (reconnecting…)':''}</div>`).join('')||'<div class=sub>Empty</div>';
+ $('#lc').textContent=lob.code;$('#lr').innerHTML='<h3>RED FORCE</h3>'+t('red');$('#lb').innerHTML='<h3>BLUE FORCE</h3>'+t('blue');
+ $('#sb').style.display=lob.host==me?'':'none';$('#lh').textContent=lob.host==me?'You are the host. Share the code, then start.':'Waiting for the host to start.';
+ $('#mmc').textContent=lob.players.length+' / 10 players found'}
+
+function on(m){switch(m.t){
+ case 'joined':me=m.id;tok=m.token||tok;buildMap(m.map);break;
+ case 'err':toast(m.m);leave();break;
+ case 'lobby':roster={};m.players.forEach(p=>roster[p.id]=p);lob=m;lobAt=Date.now();curTeam=(roster[me]||{}).team||'red';
+  if(st=='play'||st=='end')break;st=m.pub?'mm':'lobby';renderLobby();show(st);break;
+ case 'start':st='play';if(!m.resumed){sc={red:0,blue:0};$('#feed').innerHTML=''}$('#hud').style.display='block';$('#pt').textContent=m.resumed?'Reconnected':'Match started';show('pause');break;
+ case 'spawn':Object.assign(P,{x:m.x,y:m.y,z:m.z,yaw:m.yaw,pitch:0,vy:0,hp:100,alive:true});P.ammo=WP.map(w=>w.m);rlW=-1;
+  $('#dead').style.display='none';switchTo(startW);hud();break;
+ case 'corr':P.x=m.x;P.y=m.y;P.z=m.z;break;
+ case 'ammo':if(rlW==WP.findIndex(w=>w.id==m.w))P.ammo[rlW]=m.a;break;
+ case 's':sc=m.sc;tl=m.tl;const seen={};
+  m.p.forEach(([id,x,y,z,yaw,pitch,hp,k,d,al])=>{if(id==me){P.hp=hp;if(!al&&P.alive)die();return}
+   const tm=(roster[id]||{}).team;if(!tm)return;seen[id]=1;let r=rem[id];if(!r)r=rem[id]={g:mkPlayer(tm),first:1};
+   r.tx=x;r.ty=y;r.tz=z;r.yaw=yaw;r.g.visible=!!al;if(r.first){r.g.position.set(x,y,z);r.first=0}});
+  for(const id in rem)if(!seen[id]){scene.remove(rem[id].g);delete rem[id]}hud();break;
+ case 'shot':{const r=rem[m.id];if(m.id!=me){const d=r?Math.hypot(r.g.position.x-P.x,r.g.position.z-P.z):30;if(d<70)gun(160,.05,.25*(1-d/70))}
+  m.e.forEach(e=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.o),new THREE.Vector3(...e)]);
+   const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xffe08a,transparent:true}));scene.add(l);fx.push({o:l,t:performance.now()+70});
+   const s=new THREE.Mesh(new THREE.SphereGeometry(.12,5,4),new THREE.MeshBasicMaterial({color:0xffd070}));s.position.set(...e);scene.add(s);fx.push({o:s,t:performance.now()+120})});break}
+ case 'hit':beep(m.head?1500:900,.06,.2);const h=$('#hm');h.className='on'+(m.head?' hs':'');clearTimeout(on.h);on.h=setTimeout(()=>h.className=m.head?'hs':'',90);break;
+ case 'dmg':$('#vig').style.opacity=.9;setTimeout(()=>$('#vig').style.opacity=0,120);break;
+ case 'kill':{const f=document.createElement('div');f.innerHTML=`<span class="${m.kt=='red'?'tr':'tb2'}">${esc(m.k)}</span> [${(WP.find(w=>w.id==m.w)||{n:'?'}).n}${m.hs?' ★':''}] <span class="${m.vt=='red'?'tr':'tb2'}">${esc(m.v)}</span>`;
+  $('#feed').appendChild(f);setTimeout(()=>f.remove(),5000);if(m.vid==me)die();if(m.kid==me)beep(500,.12,.2,'triangle');break}
+ case 'end':st='end';P.alive=false;document.exitPointerLock&&document.exitPointerLock();$('#hud').style.display='none';
+  const mine=m.board.find(b=>b.id==me),won=m.win==curTeam;
+  prof.m++;if(won)prof.w++;if(mine){prof.k+=mine.k;prof.d+=mine.d}saveProf();
+  $('#et').innerHTML=m.win=='draw'?'DRAW':won?'<b>VICTORY</b>':'<i>DEFEAT</i>';
+  $('#em').textContent=`Red ${m.sc.red} – ${m.sc.blue} Blue · MVP: ${m.mvp}`;
+  $('#eb').innerHTML='<table><tr><th>Player</th><th>K</th><th>D</th></tr>'+m.board.map(b=>`<tr class=${b.team}><td>${esc(b.name)}${b.id==me?' (you)':''}</td><td>${b.k}</td><td>${b.d}</td></tr>`).join('')+'</table>';show('end');break}}
+function die(){if(!P.alive&&$('#dead').style.display=='flex')return;P.alive=false;firing=false;const d=$('#dead');d.style.display='flex';let n=3;$('#dt').textContent='Respawning in 3';
+ const iv=setInterval(()=>{n--;$('#dt').textContent='Respawning in '+n;if(n<=0)clearInterval(iv)},1000)}
+function hud(){$('#hf').style.width=P.hp+'%';$('#ht').textContent=P.hp;$('#sr').textContent=sc.red;$('#sbl').textContent=sc.blue;
+ const s=Math.max(0,tl/1000|0);$('#tm').textContent=(s/60|0)+':'+String(s%60).padStart(2,'0');
+ $('#wn').textContent=WP[cur].n;$('#ac').textContent=(rlW==cur&&performance.now()<rlUntil)?'RELOADING':P.ammo[cur]+' / '+WP[cur].m}
+function switchTo(i){cur=(i+5)%5;applyVM();hud()}
+
+// ---------- combat ----------
+function tryShoot(){const w=WP[cur],now=performance.now();if(st!='play'||!P.alive||document.getElementById('pause').classList.contains('on'))return;
+ if(rlW==cur&&now<rlUntil)return;if(now-lastFire<w.rate)return;if(P.ammo[cur]<=0)return reload();
+ lastFire=now;P.ammo[cur]--;const d=new THREE.Vector3();cam.getWorldDirection(d);send({t:'shoot',w:w.id,d:[d.x,d.y,d.z]});
+ gun(w.f,w.nz);kick=1;P.pitch=Math.min(1.4,P.pitch+w.rec);flash.visible=true;setTimeout(()=>flash.visible=false,40);hud()}
+function reload(){const w=WP[cur];if(!P.alive||P.ammo[cur]>=w.m||(rlW==cur&&performance.now()<rlUntil))return;
+ rlW=cur;rlUntil=performance.now()+w.rl;send({t:'reload',w:w.id});beep(300,.1,.1);const i=cur;setTimeout(()=>{P.ammo[i]=w.m;hud()},w.rl);hud()}
+
+// ---------- input ----------
+const locked=()=>document.pointerLockElement==ren.domElement;
+function resume(){if(touch){try{const d=document.documentElement;d.requestFullscreen&&d.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{});navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}show('');$('#pause').classList.remove('on');if(!touch)ren.domElement.requestPointerLock()}
+document.addEventListener('pointerlockchange',()=>{if(!locked()&&st=='play'&&!touch){$('#pt').textContent='Paused';show('pause')}});
+addEventListener('keydown',e=>{keys[e.code]=true;if(st!='play')return;if(e.code=='KeyR')reload();if(e.code>='Digit1'&&e.code<='Digit5')switchTo(+e.code[5]-1);if(e.code=='Space')e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('mousemove',e=>{if(locked()&&P.alive){P.yaw-=e.movementX*.0022*(aim?.5:1);P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-e.movementY*.0022*(aim?.5:1)))}});
+addEventListener('mousedown',e=>{if(!locked())return;if(e.button==0){firing=true;tryShoot()}if(e.button==2)aim=true});
+addEventListener('mouseup',e=>{if(e.button==0)firing=false;if(e.button==2)aim=false});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('wheel',e=>{if(st=='play'&&locked())switchTo(cur+(e.deltaY>0?1:-1))});
+// touch
+const tj={id:null,ox:0,oy:0},tlk={id:null,x:0,y:0};
+const btn=(id,dn,up)=>{const e=$(id);e.addEventListener('touchstart',ev=>{ev.preventDefault();ev.stopPropagation();dn()},{passive:false});e.addEventListener('touchend',ev=>{ev.preventDefault();up&&up()},{passive:false})};
+btn('#bF',()=>{firing=true;tryShoot()},()=>firing=false);btn('#bJ',()=>keys.Space=true,()=>keys.Space=false);btn('#bR',reload);btn('#bW',()=>switchTo(cur+1));
+btn('#bA',()=>aim=!aim);btn('#bS',()=>{sprintT=!sprintT;$('#bS').style.background=sprintT?'#1e90ff66':''});
+addEventListener('touchstart',e=>{if(st!='play'||$('#pause').classList.contains('on'))return;for(const t of e.changedTouches){if(t.target.closest('.tb'))continue;
+ if(t.clientX<innerWidth/2&&tj.id==null){tj.id=t.identifier;tj.ox=t.clientX;tj.oy=t.clientY;const j=$('#joy');j.style.display='block';j.style.left=t.clientX-45+'px';j.style.top=t.clientY-45+'px'}
+ else if(t.clientX>=innerWidth/2&&tlk.id==null){tlk.id=t.identifier;tlk.x=t.clientX;tlk.y=t.clientY}}},{passive:false});
+addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches){if(t.identifier==tj.id){joy.x=Math.max(-1,Math.min(1,(t.clientX-tj.ox)/45));joy.y=Math.max(-1,Math.min(1,(t.clientY-tj.oy)/45))}
+ else if(t.identifier==tlk.id&&P.alive){P.yaw-=(t.clientX-tlk.x)*.006;P.pitch=Math.max(-1.45,Math.min(1.45,P.pitch-(t.clientY-tlk.y)*.006));tlk.x=t.clientX;tlk.y=t.clientY}}},{passive:false});
+addEventListener('touchend',e=>{for(const t of e.changedTouches){if(t.identifier==tj.id){tj.id=null;joy.x=joy.y=0;$('#joy').style.display='none'}if(t.identifier==tlk.id)tlk.id=null}});
+$('#pause').addEventListener('touchend',()=>{});
+
+// ---------- movement / collision ----------
+const R=.4;
+function solve(nx,nz,feet){for(const b of boxes){if(feet>=b.h-.05)continue;if(nx>b.x0-R&&nx<b.x1+R&&nz>b.z0-R&&nz<b.z1+R){
+ const dx=Math.min(nx-(b.x0-R),b.x1+R-nx),dz=Math.min(nz-(b.z0-R),b.z1+R-nz);
+ if(dx<dz)nx+=nx<(b.x0+b.x1)/2?-dx:dx;else nz+=nz<(b.z0+b.z1)/2?-dz:dz}}return[nx,nz]}
+function groundAt(x,z,feet){let g=0;for(const b of boxes)if(x>b.x0-.2&&x<b.x1+.2&&z>b.z0-.2&&z<b.z1+.2&&feet>=b.h-.35)g=Math.max(g,b.h);return g}
+function step(dt){let kx=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x,kz=(keys.KeyS?1:0)-(keys.KeyW?1:0)+joy.y;const l=Math.hypot(kx,kz);if(l>1){kx/=l;kz/=l}
+ const run=(keys.ShiftLeft||sprintT)&&kz<0,sp=(run?7.5:5)*(aim?.6:1),s=Math.sin(P.yaw),c=Math.cos(P.yaw);
+ let nx=P.x+(kx*c+kz*s)*sp*dt,nz=P.z+(-kx*s+kz*c)*sp*dt;[nx,nz]=solve(nx,nz,P.y);P.x=Math.max(-48.5,Math.min(48.5,nx));P.z=Math.max(-48.5,Math.min(48.5,nz));
+ const g=groundAt(P.x,P.z,P.y);if(P.ground&&keys.Space){P.vy=7;P.ground=false}P.vy-=20*dt;P.y+=P.vy*dt;
+ if(P.y<=g){P.y=g;P.vy=0;P.ground=true}else if(P.y>g+.05)P.ground=false;
+ fov+=((aim?(cur==2?22:58):(run?80:75))-fov)*Math.min(1,dt*12);}
+
+// ---------- main loop ----------
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(st=='mm'&&lob){const left=lob.auto-(Date.now()-lobAt);$('#mmt').textContent=lob.auto?Math.max(0,Math.ceil(left/1000))+'s':'Waiting for players…'}
+ if(st=='play'){if(P.alive){step(dt);if(firing&&WP[cur].auto)tryShoot();if(now-lastM>33){lastM=now;send({t:'m',x:P.x,y:P.y,z:P.z,yaw:P.yaw,pitch:P.pitch})}}
+  cam.position.set(P.x,P.y+1.6,P.z);cam.rotation.set(P.pitch,P.yaw,0);cam.fov=fov;cam.updateProjectionMatrix();
+  kick=Math.max(0,kick-dt*8);const rl=rlW==cur&&now<rlUntil;vm.position.z=-.35+kick*.08;vm.rotation.x=rl?-.7:kick*.05;vm.visible=P.alive&&!(aim&&cur==2);
+  for(const id in rem){const r=rem[id];r.g.position.x+=(r.tx-r.g.position.x)*.35;r.g.position.y+=(r.ty-r.g.position.y)*.35;r.g.position.z+=(r.tz-r.g.position.z)*.35;r.g.rotation.y=r.yaw}}
+ for(let i=fx.length-1;i>=0;i--)if(now>fx[i].t){scene.remove(fx[i].o);fx.splice(i,1)}
+ ren.render(scene,cam)}
+buildMap([]);pickW(0);requestAnimationFrame(loop);
+</script></body></html>
